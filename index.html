@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Asymptote — paste a function, get its Big-O. Measured, not guessed.</title>
+<meta name="description" content="Asymptote runs your JavaScript function on growing inputs in a sandboxed worker, fits the timings to complexity classes, and tells you if it's accidentally quadratic.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="brand"><span class="logo">∿ Asymptote</span><span class="tag">paste a function, get its Big-O. Measured, not guessed.</span></div>
+  <nav class="links"><a href="tests/">Tests</a><a href="https://github.com/tochpita/asymptote">GitHub</a></nav>
+</header>
+
+<main>
+  <section class="left">
+    <div class="edhead"><h2>Your function</h2><span class="dim">It's called with one input of size n. <kbd>Ctrl</kbd>+<kbd>Enter</kbd> to measure.</span></div>
+    <textarea id="code" spellcheck="false" autocomplete="off"></textarea>
+    <div class="controls">
+      <label>input <select id="gen">
+        <option value="ints">array of n random integers</option>
+        <option value="sorted">sorted array 0…n−1</option>
+        <option value="floats">array of n random floats</option>
+        <option value="words">array of n random words</option>
+        <option value="string">string of n letters</option>
+        <option value="number">the number n</option>
+        <option value="matrix">n × n matrix</option>
+        <option value="custom">custom generator…</option>
+      </select></label>
+      <label title="Generate a fresh input for every call. Needed when the function changes its input (e.g. sorts it in place)."><input type="checkbox" id="fresh"> fresh input every call</label>
+      <button id="go" class="primary">Measure ▶</button>
+      <button id="stop" disabled>Stop</button>
+      <button id="share">Copy link</button>
+    </div>
+    <textarea id="gencode" class="gencode" spellcheck="false" hidden>n => Array.from({ length: n }, (_, i) => n - i)</textarea>
+    <div id="notice" class="notice" hidden></div>
+  </section>
+
+  <section class="right">
+    <div class="verdict" id="verdict"><div class="big dim">—</div></div>
+    <svg id="chart" class="chart" viewBox="0 0 640 300"></svg>
+    <div id="fits" class="fits"></div>
+  </section>
+</main>
+
+<section class="gallery">
+  <h2>Accidentally quadratic? <span class="dim">Common JavaScript patterns, measured in your browser. Click one to load it.</span></h2>
+  <div id="cards" class="cards"></div>
+</section>
+
+<footer>Your code runs only in your own browser, in a Web Worker that Asymptote can stop at any time. Nothing is uploaded. · <a href="https://github.com/tochpita/asymptote#how-it-works">How it works</a> · MIT licensed</footer>
+
+<script src="fit.js"></script>
+<script src="gallery.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Asymptote tests</title>
+<style>
+  body { background: #0f1115; color: #dde1e8; font: 13px/1.6 ui-monospace, Consolas, monospace; padding: 20px; }
+  .ok { color: #5fd08a; } .bad { color: #ff5d6c; } .dim { color: #7d8594; }
+  h1 { font-size: 16px; }
+</style>
+</head>
+<body>
+<h1>Asymptote test suite</h1>
+<p class="dim">Part 1 checks the fitting on synthetic timings. Part 2 really measures every gallery pattern and its fix on this machine, which takes a minute or two and blocks this tab while it runs. Timings are noisy, so each measured test gets one retry before it fails.</p>
+<div id="summary">running…</div>
+<div id="list"></div>
+<script src="../fit.js"></script>
+<script src="../bench.js"></script>
+<script src="../gallery.js"></script>
+<script src="runner.js"></script>
+<script>
+  const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+  const list = document.getElementById("list");
+  setTimeout(async () => {
+    const t0 = performance.now();
+    const results = await runAsymptoteTests(Asymptote, AsymptoteBench, ASYMPTOTE_GALLERY, {
+      onResult: (r) => { list.insertAdjacentHTML("beforeend", `<div><span class="${r.ok ? "ok" : "bad"}">${r.ok ? "✓" : "✖"}</span> ${esc(r.name)} <span class="dim">${esc(r.detail)}</span></div>`); return new Promise((res) => setTimeout(res, 0)); },
+    });
+    const ms = performance.now() - t0;
+    const passed = results.filter((r) => r.ok).length;
+    document.getElementById("summary").innerHTML =
+      `<p class="${passed === results.length ? "ok" : "bad"}">${passed} / ${results.length} passed <span class="dim">in ${(ms / 1000).toFixed(1)} s</span></p>`;
+    window.asTestResults = { passed, total: results.length, ms, failed: results.filter((r) => !r.ok) };
+  }, 50);
+</script>
+</body>
+</html>
